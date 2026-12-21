@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HabitFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: #2d3436;
+    padding: 0 0 40px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 40px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6); }
+
+.btn-secondary {
+    background: #e9ecef;
+    color: #495057;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+.btn-secondary:hover { background: #dee2e6; }
+
+.stats-panel {
+    max-width: 1400px;
+    margin: 30px auto 0;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.stat-box {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    text-align: center;
+}
+.stat-box .value {
+    font-size: 36px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+}
+.stat-box .label {
+    font-size: 13px;
+    color: #636e72;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.chart-panel {
+    max-width: 1400px;
+    margin: 24px auto 0;
+    padding: 0 40px;
+}
+.chart-box {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    padding: 28px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+.chart-box h3 {
+    font-size: 18px;
+    color: #2d3436;
+    margin-bottom: 20px;
+    font-weight: 700;
+}
+.chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 12px;
+    height: 180px;
+    padding: 0 10px;
+}
+.chart-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    justify-content: flex-end;
+}
+.chart-bar-wrap {
+    width: 100%;
+    max-width: 60px;
+    height: 140px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.chart-bar {
+    width: 100%;
+    background: linear-gradient(180deg, #667eea, #764ba2);
+    border-radius: 8px 8px 4px 4px;
+    min-height: 4px;
+    transition: height 0.4s ease;
+    position: relative;
+}
+.chart-bar.today {
+    background: linear-gradient(180deg, #4CAF50, #388e3c);
+}
+.chart-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: #495057;
+    height: 16px;
+}
+.chart-day {
+    font-size: 11px;
+    color: #636e72;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+.chart-day.today {
+    color: #2e7d32;
+}
+
+.habits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+    padding: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.habit-card {
+    background: #fff;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fadeIn 0.4s ease;
+    display: flex;
+    flex-direction: column;
+}
+.habit-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 5px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+}
+.habit-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.25); }
+.habit-card.done { background: linear-gradient(135deg, #f0fdf4, #ffffff); }
+
+.habit-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.habit-emoji { font-size: 32px; line-height: 1; flex-shrink: 0; }
+.habit-header h3 { color: #2d3436; font-size: 20px; font-weight: 600; flex: 1; }
+.habit-card p { color: #636e72; margin-bottom: 14px; font-size: 14px; line-height: 1.5; flex: 1; }
+
+.habit-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; font-size: 12px; color: #b2bec3; }
+.habit-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.habit-time { background: #eef2ff; color: #4f46e5; padding: 4px 10px; border-radius: 20px; font-weight: 600; font-size: 12px; }
+
+.habit-stats { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.stat { background: #f8f9fa; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #495057; display: flex; align-items: center; gap: 6px; }
+.stat.streak { background: #fff3e0; color: #e65100; }
+.stat.total { background: #e8f5e9; color: #2e7d32; }
+
+.habit-actions { display: flex; gap: 8px; margin-top: auto; }
+.btn-check {
+    flex: 1; background: #4CAF50; color: white; border: none; padding: 10px 16px;
+    border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.2s ease;
+}
+.btn-check:hover { background: #43a047; }
+.btn-check.done { background: #e8f5e9; color: #2e7d32; }
+.btn-delete {
+    background: #fff0f0; color: #e74c3c; border: none; padding: 10px 14px;
+    border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.2s ease;
+}
+.btn-delete:hover { background: #ffe0e0; }
+
+.empty-state {
+    grid-column: 1 / -1; text-align: center; color: rgba(255,255,255,0.9);
+    margin-top: 60px; font-size: 20px; font-weight: 500; text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 1000; animation: fadeIn 0.3s ease;
+}
+.modal-content {
+    background: #fff; padding: 36px; border-radius: 20px; width: 100%; max-width: 460px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: slideUp 0.3s ease;
+}
+.modal-content h2 { font-size: 24px; margin-bottom: 24px; color: #2d3436; font-weight: 700; }
+
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: #495057; }
+.form-group input, .form-group textarea {
+    width: 100%; padding: 12px 16px; border: 2px solid #e9ecef; border-radius: 10px;
+    font-size: 14px; transition: all 0.2s ease; font-family: inherit; resize: vertical;
+}
+.form-group input:focus, .form-group textarea:focus {
+    outline: none; border-color: #667eea; box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+}
+.form-group textarea { min-height: 70px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; }
+
+.hidden { display: none !important; }
+.error-msg { color: #e74c3c; font-size: 13px; margin-top: 6px; display: block; font-weight: 500; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@media (max-width: 600px) {
+    .header { padding: 16px 20px; flex-direction: column; gap: 12px; }
+    .header h1 { font-size: 24px; }
+    .stats-panel, .chart-panel { padding: 0 20px; }
+    .habits-grid { padding: 20px; gap: 16px; }
+    .modal-content { padding: 24px; margin: 20px; }
+    .form-row { grid-template-columns: 1fr; }
+    .chart { height: 140px; }
+    .chart-bar-wrap { height: 100px; }
+}
+</style>
+</head>
+<body>
+<header class="header">
+    <h1>✨ HabitFlow</h1>
+    <button id="open-modal-btn" class="btn-primary">+ Новая привычка</button>
+</header>
+
+<section class="stats-panel" id="stats-panel">
+    <div class="stat-box"><div class="value" id="stat-total">0</div><div class="label">Привычек</div></div>
+    <div class="stat-box"><div class="value" id="stat-today">0</div><div class="label">Сделано сегодня</div></div>
+    <div class="stat-box"><div class="value" id="stat-streak">0</div><div class="label">Лучшая серия 🔥</div></div>
+    <div class="stat-box"><div class="value" id="stat-all">0</div><div class="label">Всего галочек ✅</div></div>
+</section>
+
+<section class="chart-panel" id="chart-panel">
+    <div class="chart-box">
+        <h3>📊 Статистика за 7 дней</h3>
+        <div class="chart" id="chart"></div>
+    </div>
+</section>
+
+<main id="habits-container" class="habits-grid"></main>
+
+<div id="habit-modal" class="modal hidden">
+    <div class="modal-content">
+        <h2>Новая привычка</h2>
+        <form id="habit-form">
+            <div class="form-group">
+                <label for="habit-name">Название *</label>
+                <input type="text" id="habit-name" placeholder="Например: Пить воду">
+                <span id="name-error" class="error-msg hidden">Название не может быть пустым или из пробелов</span>
+            </div>
+            <div class="form-group">
+                <label for="habit-desc">Описание</label>
+                <textarea id="habit-desc" placeholder="Необязательное поле"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="habit-time">Время напоминания</label>
+                    <input type="time" id="habit-time">
+                </div>
+                <div class="form-group">
+                    <label for="habit-icon">Иконка (эмодзи)</label>
+                    <input type="text" id="habit-icon" placeholder="💧" maxlength="2">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" id="close-modal-btn" class="btn-secondary">Отмена</button>
+                <button type="submit" class="btn-primary">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+const STORAGE_KEY = 'habitflow_data_v2';
+
+const StorageManager = {
+    save: (habits) => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(habits)); }
+        catch (e) { console.error('Ошибка сохранения:', e); }
+    },
+    load: () => {
+        try {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (!data) return [];
+            const parsed = JSON.parse(data);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+    }
+};
+
+const HabitModel = {
+    generateId: () => Date.now().toString(36) + Math.random().toString(36).substr(2),
+    validateName: (name) => name && name.trim().length > 0,
+    todayKey: () => new Date().toISOString().slice(0, 10),
+    create: (name, description, time, icon) => ({
+        id: HabitModel.generateId(),
+        name: name.trim(),
+        description: description.trim(),
+        time: time || '',
+        icon: icon.trim() || HabitModel.guessIcon(name),
+        createdAt: new Date().toISOString(),
+        completedDates: []
+    }),
+    guessIcon: (name) => {
+        const n = name.toLowerCase();
+        if (n.includes('вод') || n.includes('пить')) return '💧';
+        if (n.includes('спорт') || n.includes('бег') || n.includes('трениров')) return '🏃';
+        if (n.includes('чита') || n.includes('книг')) return '📚';
+        if (n.includes('сон') || n.includes('спать')) return '😴';
+        if (n.includes('йог') || n.includes('медит')) return '🧘';
+        if (n.includes('ед') || n.includes('завтрак') || n.includes('обед')) return '🥗';
+        if (n.includes('англ') || n.includes('уч')) return '📖';
+        if (n.includes('музык') || n.includes('гитар')) return '🎸';
+        if (n.includes('код') || n.includes('программ')) return '💻';
+        return '⭐';
+    }
+};
+
+const UIManager = {
+    elements: {
+        modal: document.getElementById('habit-modal'),
+        form: document.getElementById('habit-form'),
+        nameInput: document.getElementById('habit-name'),
+        descInput: document.getElementById('habit-desc'),
+        timeInput: document.getElementById('habit-time'),
+        iconInput: document.getElementById('habit-icon'),
+        errorMsg: document.getElementById('name-error'),
+        container: document.getElementById('habits-container'),
+        openBtn: document.getElementById('open-modal-btn'),
+        closeBtn: document.getElementById('close-modal-btn'),
+        statTotal: document.getElementById('stat-total'),
+        statToday: document.getElementById('stat-today'),
+        statStreak: document.getElementById('stat-streak'),
+        statAll: document.getElementById('stat-all'),
+        chart: document.getElementById('chart')
+    },
+    openModal: () => {
+        UIManager.elements.modal.classList.remove('hidden');
+        UIManager.elements.form.reset();
+        UIManager.elements.errorMsg.classList.add('hidden');
+        UIManager.elements.nameInput.focus();
+    },
+    closeModal: () => UIManager.elements.modal.classList.add('hidden'),
+    showError: () => UIManager.elements.errorMsg.classList.remove('hidden'),
+
+    calcStreak: (dates) => {
+        if (!dates || dates.length === 0) return 0;
+        const sorted = [...dates].sort().reverse();
+        let streak = 0;
+        let check = new Date();
+        for (let i = 0; i < 365; i++) {
+            const key = check.toISOString().slice(0, 10);
+            if (sorted.includes(key)) {
+                streak++;
+                check.setDate(check.getDate() - 1);
+            } else if (i === 0) {
+                check.setDate(check.getDate() - 1);
+            } else break;
+        }
+        return streak;
+    },
+
+    renderStats: (habits) => {
+        const today = HabitModel.todayKey();
+        UIManager.elements.statTotal.textContent = habits.length;
+        UIManager.elements.statToday.textContent = habits.filter(h => h.completedDates.includes(today)).length;
+        const bestStreak = habits.reduce((max, h) => Math.max(max, UIManager.calcStreak(h.completedDates)), 0);
+        UIManager.elements.statStreak.textContent = bestStreak;
+        const totalAll = habits.reduce((sum, h) => sum + h.completedDates.length, 0);
+        UIManager.elements.statAll.textContent = totalAll;
+
+        UIManager.renderChart(habits);
+    },
+
+    renderChart: (habits) => {
+        const chart = UIManager.elements.chart;
+        chart.innerHTML = '';
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const key = d.toISOString().slice(0, 10);
+            const count = habits.filter(h => h.completedDates.includes(key)).length;
+            const dayName = d.toLocaleDateString('ru-RU', { weekday: 'short' });
+            days.push({ key, count, dayName, isToday: i === 0 });
+        }
+        const maxCount = Math.max(1, ...days.map(d => d.count));
+        const maxHeight = 140;
+
+        days.forEach(day => {
+            const col = document.createElement('div');
+            col.className = 'chart-col';
+
+            const count = document.createElement('div');
+            count.className = 'chart-count';
+            count.textContent = day.count > 0 ? day.count : '';
+
+            const wrap = document.createElement('div');
+            wrap.className = 'chart-bar-wrap';
+
+            const bar = document.createElement('div');
+            bar.className = 'chart-bar' + (day.isToday ? ' today' : '');
+            const heightPx = day.count > 0 ? Math.max(8, (day.count / maxCount) * maxHeight) : 4;
+            bar.style.height = heightPx + 'px';
+            bar.title = `${day.dayName}: ${day.count} выполнено`;
+
+            wrap.appendChild(bar);
+
+            const label = document.createElement('div');
+            label.className = 'chart-day' + (day.isToday ? ' today' : '');
+            label.textContent = day.isToday ? 'Сегодня' : day.dayName;
+
+            col.appendChild(count);
+            col.appendChild(wrap);
+            col.appendChild(label);
+            chart.appendChild(col);
+        });
+    },
+
+    renderHabitCard: (habit) => {
+        const today = HabitModel.todayKey();
+        const isDoneToday = habit.completedDates.includes(today);
+        const streak = UIManager.calcStreak(habit.completedDates);
+
+        const card = document.createElement('div');
+        card.className = 'habit-card' + (isDoneToday ? ' done' : '');
+
+        const header = document.createElement('div');
+        header.className = 'habit-header';
+
+        const emoji = document.createElement('span');
+        emoji.className = 'habit-emoji';
+        emoji.textContent = habit.icon || '⭐';
+
+        const title = document.createElement('h3');
+        title.textContent = habit.name;
+
+        header.appendChild(emoji);
+        header.appendChild(title);
+
+        const desc = document.createElement('p');
+        desc.textContent = habit.description || 'Без описания';
+
+        const meta = document.createElement('div');
+        meta.className = 'habit-meta';
+        if (habit.time) {
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'habit-time';
+            timeSpan.textContent = '⏰ ' + habit.time;
+            meta.appendChild(timeSpan);
+        }
+        const dateSpan = document.createElement('span');
+        dateSpan.textContent = '📅 с ' + new Date(habit.createdAt).toLocaleDateString('ru-RU');
+        meta.appendChild(dateSpan);
+
+        const stats = document.createElement('div');
+        stats.className = 'habit-stats';
+
+        const streakStat = document.createElement('div');
+        streakStat.className = 'stat streak';
+        streakStat.textContent = '🔥 Серия: ' + streak;
+
+        const totalStat = document.createElement('div');
+        totalStat.className = 'stat total';
+        totalStat.textContent = '✅ Всего: ' + habit.completedDates.length;
+
+        stats.appendChild(streakStat);
+        stats.appendChild(totalStat);
+
+        const actions = document.createElement('div');
+        actions.className = 'habit-actions';
+
+        const checkBtn = document.createElement('button');
+        checkBtn.className = 'btn-check' + (isDoneToday ? ' done' : '');
+        checkBtn.textContent = isDoneToday ? '✅ Выполнено' : 'Отметить';
+        checkBtn.addEventListener('click', () => toggleComplete(habit.id));
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn-delete';
+        deleteBtn.textContent = '🗑';
+        deleteBtn.addEventListener('click', () => deleteHabit(habit.id));
+
+        actions.appendChild(checkBtn);
+        actions.appendChild(deleteBtn);
+
+        card.appendChild(header);
+        card.appendChild(desc);
+        card.appendChild(meta);
+        card.appendChild(stats);
+        card.appendChild(actions);
+
+        UIManager.elements.container.appendChild(card);
+    },
+
+    renderAll: (habits) => {
+        UIManager.elements.container.innerHTML = '';
+        if (habits.length === 0) {
+            UIManager.elements.container.innerHTML = '<p class="empty-state">У вас пока нет привычек. Добавьте первую!</p>';
+        } else {
+            habits.forEach(h => UIManager.renderHabitCard(h));
+        }
+        UIManager.renderStats(habits);
+    }
+};
+
+let habits = [];
+
+function toggleComplete(id) {
+    const habit = habits.find(h => h.id === id);
+    if (!habit) return;
+    const today = HabitModel.todayKey();
+    if (habit.completedDates.includes(today)) {
+        habit.completedDates = habit.completedDates.filter(d => d !== today);
+    } else {
+        habit.completedDates.push(today);
+    }
+    StorageManager.save(habits);
+    UIManager.renderAll(habits);
+}
+
+function deleteHabit(id) {
+    if (!confirm('Удалить эту привычку?')) return;
+    habits = habits.filter(h => h.id !== id);
+    StorageManager.save(habits);
+    UIManager.renderAll(habits);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    habits = StorageManager.load();
+    UIManager.renderAll(habits);
+
+    UIManager.elements.openBtn.addEventListener('click', UIManager.openModal);
+    UIManager.elements.closeBtn.addEventListener('click', UIManager.closeModal);
+
+    UIManager.elements.form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = UIManager.elements.nameInput.value;
+        const desc = UIManager.elements.descInput.value;
+        const time = UIManager.elements.timeInput.value;
+        const icon = UIManager.elements.iconInput.value;
+
+        if (!HabitModel.validateName(name)) {
+            UIManager.showError();
+            return;
+        }
+
+        const newHabit = HabitModel.create(name, desc, time, icon);
+        habits.push(newHabit);
+        StorageManager.save(habits);
+        UIManager.renderAll(habits);
+        UIManager.elements.form.reset();
+        UIManager.closeModal();
+    });
+});
+</script>
+</body>
+</html>
