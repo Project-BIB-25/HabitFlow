@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitFlow</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Шапка -->
+<header class="header">
+    <h1>HabitFlow</h1>
+    <button id="open-modal-btn" class="btn-primary">+ Новая привычка</button>
+</header>
+
+<!-- Контейнер для списка привычек -->
+<main id="habits-container" class="habits-grid">
+    <!-- Сюда JS будет вставлять карточки -->
+</main>
+
+<!-- Модальное окно -->
+<div id="habit-modal" class="modal hidden">
+    <div class="modal-content">
+        <h2>Новая привычка</h2>
+        <form id="habit-form">
+            <div class="form-group">
+                <label for="habit-name">Название *</label>
+                <input type="text" id="habit-name" placeholder="Например: Пить воду">
+                <span id="name-error" class="error-msg hidden">Название не может быть пустым или из пробелов</span>
+            </div>
+            <div class="form-group">
+                <label for="habit-desc">Описание</label>
+                <textarea id="habit-desc" placeholder="Необязательное поле"></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="button" id="close-modal-btn" class="btn-secondary">Отмена</button>
+                <button type="submit" class="btn-primary">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Подключение скриптов в правильном порядке -->
+<script src="storage.js"></script>
+<script src="habit.js"></script>
+<script src="ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
